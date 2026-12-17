@@ -8,7 +8,7 @@ from citeproc.source.json import CiteProcJSON
 from logging import getLogger
 from flask import has_request_context
 
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional, Union
 from ckan.types import (
     Context,
     DataDict
@@ -43,9 +43,11 @@ def _get_plugin():
     raise Exception('CiteProc plugin not found. Have you enabled the plugin?')
 
 
-def _generate_citations(id: str,
-                        format: str,
-                        cite_data: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def _generate_citations(
+        id: str,
+        format: str,
+        cite_data: List[Dict[str, Any]],
+        style: Optional[str] = None) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
     citations = []
     citation_styles = _get_plugin().citation_styles
     bib_source = CiteProcJSON(cite_data)
@@ -55,6 +57,13 @@ def _generate_citations(id: str,
                   'the bibliography.'.format(_cite.key))
 
     for citation_style in citation_styles:
+        if (
+          style and
+          'label' in citation_style and
+          citation_style['label'].lower() != style.lower() and
+          citation_style['type'].lower() != style.lower()
+        ):
+            continue
         try:
             citation_style_class = citation_style.get('class')
             locale = 'en-US'
@@ -74,25 +83,28 @@ def _generate_citations(id: str,
                 log.debug('CSL style "%s" does not support bibliography.' %
                           citation_style['type'])
                 continue
-            citations.append({
-                'type': _(citation_style['type']),
-                'type_acronym': _(citation_style['type_acronym']),
-                'type_summary': _(citation_style['type_summary']),
-                'citation': str(citation)
-            })
+            _citation = {}
+            if 'label' in citation_style:
+                _citation['label'] = _(citation_style['label'])
+            citations.append(dict(_citation,
+                                  type=_(citation_style['type']),
+                                  type_acronym=_(citation_style['type_acronym']),
+                                  type_summary=_(citation_style['type_summary']),
+                                  citation=str(citation)))
         except Exception as e:
-            # FIXME: https://github.com/citeproc-py/citeproc-py/issues/101
-            # FIXED_WITH: https://github.com/citeproc-py/citeproc-py/pull/156
             log.warning('Could not generate citation for %s in the style "%s"' %
                         (id, citation_style['type']))
             log.warning(e)
             pass
+    if style:
+        return citations[0] if citations else {}
     return citations
 
 
 @side_effect_free
-def dataset_citation_show(context: Context,
-                          data_dict: DataDict) -> List[Dict[str, Any]]:
+def dataset_citation_show(
+        context: Context,
+        data_dict: DataDict) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
     check_access('dataset_citation_show', context, data_dict)
 
     schema = dataset_citation_show_schema()
@@ -118,12 +130,14 @@ def dataset_citation_show(context: Context,
     # non-editable ID
     cite_data['id'] = data['id']
 
-    return _generate_citations(data['id'], data['format'], [cite_data])
+    return _generate_citations(data['id'], data['format'],
+                               [cite_data], data.get('style'))
 
 
 @side_effect_free
-def resource_citation_show(context: Context,
-                           data_dict: DataDict) -> List[Dict[str, Any]]:
+def resource_citation_show(
+        context: Context,
+        data_dict: DataDict) -> Union[List[Dict[str, Any]], Dict[str, Any]]:
     check_access('resource_citation_show', context, data_dict)
 
     schema = resource_citation_show_schema()
@@ -150,4 +164,5 @@ def resource_citation_show(context: Context,
     # non-editable ID
     cite_data['id'] = data['id']
 
-    return _generate_citations(data['id'], data['format'], [cite_data])
+    return _generate_citations(data['id'], data['format'],
+                               [cite_data], data.get('style'))

@@ -28,3 +28,15 @@ groups:
         example: false
         validators: ignore_missing
         required: false
+      - key: ckanext.citeproc.citation_label_mapping
+        default: {}
+        description: |
+          Controls the ordering and labelling of citation styles. Key is the filename wihtout
+          ".csl", the value is the label.
+        example: |
+          {"apa": "APA",
+           "harvard-cite-them-right": "Harvard",
+           "modern-language-association": "MLA",
+           "chicago-notes-bibliography": "Chicago",
+           "ieee": "IEEE"}
+        required: false

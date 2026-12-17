@@ -14,14 +14,15 @@ from ckan.types import (
     ChainedAction,
     AuthFunction,
     ChainedAuthFunction,
-    DataDict
+    DataDict,
+    Validator
 )
 
 from ckan.lib.plugins import DefaultTranslation
 
 from ckanext.citeproc.interfaces import ICiteProcStyles, ICiteProcMappings
 from ckanext.citeproc.logic import action, auth
-from ckanext.citeproc import helpers
+from ckanext.citeproc import helpers, validators
 
 
 log = getLogger(__name__)
@@ -35,6 +36,7 @@ class CiteProcPlugin(plugins.SingletonPlugin, DefaultTranslation):
     plugins.implements(plugins.IConfigurer)
     plugins.implements(plugins.IActions)
     plugins.implements(plugins.IAuthFunctions)
+    plugins.implements(plugins.IValidators)
     plugins.implements(plugins.ITemplateHelpers, inherit=True)
 
     citation_styles = []
@@ -48,6 +50,7 @@ class CiteProcPlugin(plugins.SingletonPlugin, DefaultTranslation):
                             'is not defined but required by ckanext-citeproc')
         if not os.path.isdir(citation_styles_dir):
             raise Exception('%s is not a directory' % citation_styles_dir)
+        _citation_styles = {}
         for f in os.listdir(citation_styles_dir):
             if f.endswith('.csl'):
                 bib_style = CitationStylesStyle(os.path.join(citation_styles_dir, f),
@@ -55,11 +58,21 @@ class CiteProcPlugin(plugins.SingletonPlugin, DefaultTranslation):
                 style_info = xmltodict.parse(tostring(bib_style.xml))
                 style_info = style_info.get(
                     'style', {}).get('info', {}) if style_info else {}
-                self.citation_styles.append({
+                _citation_styles[f[:-4]] = {
                     'type': style_info.get('title'),
                     'type_acronym': style_info.get('title-short'),
                     'type_summary': style_info.get('summary'),
-                    'class': bib_style})
+                    'class': bib_style}
+        citations_order_mapping = validators.load_citation_label_mapping(
+            plugins.toolkit.config.get('ckanext.citeproc.citation_label_mapping', {}))
+        if citations_order_mapping:
+            _ordered_citation_styles = []
+            for f, l in citations_order_mapping.items():
+                if f not in _citation_styles:
+                    continue
+                _ordered_citation_styles.append(dict(_citation_styles[f], label=l))
+            _citation_styles = _ordered_citation_styles
+        self.citation_styles = _citation_styles
         log.debug('Loaded %s citation styles from %s' %
                   (len(self.citation_styles), citation_styles_dir))
 
@@ -140,6 +153,12 @@ class CiteProcPlugin(plugins.SingletonPlugin, DefaultTranslation):
         return {
             'dataset_citation_show': auth.dataset_citation_show,
             'resource_citation_show': auth.resource_citation_show,
+        }
+
+    # IValidators
+    def get_validators(self) -> Dict[str, Validator]:
+        return {
+            'citation_style_loaded': validators.citation_style_loaded
         }
 
     # ITemplateHelpers

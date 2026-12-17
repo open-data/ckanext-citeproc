@@ -1,2 +1,2 @@
-citeproc-py==0.7.0
+citeproc-py==0.13.2
 xmltodict==0.14.2

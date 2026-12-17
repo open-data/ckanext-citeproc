@@ -16,6 +16,7 @@ Compatibility with core CKAN versions:
 | 2.9             | no    |
 | 2.10             | yes    |
 | 2.11             | yes    |
+| 2.12             | yes    |
 
 Compatibility with Python versions:
 
@@ -67,3 +68,12 @@ To install ckanext-citeproc:
 
 	# (optional, default: true).
 	ckanext.citeproc.dataset_resource_show_citations = false
+
+**ckanext.citeproc.citation_label_mapping** controls the ordering and labelling of citation styles:
+
+	# (optional, default: {})
+	ckanext.citeproc.citation_label_mapping = {"apa": "APA",
+                                               "harvard-cite-them-right": "Harvard",
+                                               "modern-language-association": "MLA",
+                                               "chicago-notes-bibliography": "Chicago",
+                                               "ieee": "IEEE"}

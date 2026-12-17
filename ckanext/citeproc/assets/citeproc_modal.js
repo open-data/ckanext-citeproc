@@ -8,60 +8,67 @@ this.ckan.module('citeproc-modal', function($){
       const _ = this._;
 
       function build_cite_section(index, citation){
-        let title = citation.type;
-        if( citation.type_acronym ){
-          title += '&nbsp;<strong>(' + citation.type_acronym + ')</strong>';
+        const id = 'collapse-citeproc-' + index;
+        const title = typeof citation.label != 'undefined' ? citation.label : citation.type;
+        const button = $('<button>', {
+            'type': 'button',
+            'data-bs-toggle': 'collapse',
+            'data-bs-target': '#' + id,
+            'aria-expanded': 'false',
+            'aria-controls': id,
+            'class': 'accordion-button collapsed'
+        }).text(title);
+        if( typeof citation.label == 'undefined' && citation.type_acronym ){
+          button.append('&nbsp;', $('<strong>').text('(' + citation.type_acronym + ')'));
         }
-        let html = '<div class="accordion-item">';
-        html += '<h2 class="accordion-heading">';
-        html += '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-citeproc-' + index + '" aria-expanded="false" aria-controls="collapse-citeproc-' + index + '">' + title + '</button>';
-        html += '</h2>';
-        html += '<div id="collapse-citeproc-' + index + '" class="accordion-collapse collapse" aria-labelledby="collapse-citeproc-' + index + '" data-bs-parent="#citeproc-accordion">';
-        html += '<div class="accordion-body"><div class="citeproc-citation-wrapper">';
-        html += '<pre class="citeproc-citation-content">' + citation.citation + '</pre>';
+        const heading = $('<h2>', {'class': 'accordion-heading'}).append(button);
+        const body = $('<div>', {'class': 'accordion-body'}).append($('<div>', {'class': 'citeproc-citation-wrapper'})
+                                                            .append($('<pre>', {'class': 'citeproc-citation-content'}).html(citation.citation)));
+
         if( navigator.clipboard ){
-          html += '<button class="btn btn-secondary citeproc-copy-bttn" title="' + _("Copy to clipboard") + '" aria-label="' + _("Copy to clipboard") + '" class="btn btn-secondary float-right float-end"><i aria-hidden="true" class="far fa-copy"></i></button>';
+          body.find('.citeproc-citation-wrapper')
+              .append($('<button>', {
+                'class': 'btn btn-secondary citeproc-copy-bttn float-right float-end',
+                'title': _('Copy to clipboard'),
+                'aria-label': _('Copy to clipboard'),
+              }).append($('<i>', {'class': 'far fa-copy', 'aria-hidden': 'true'})));
         }
-        html += '</div></div></div></div>';
-        return html;
+        const collapse = $('<div>', {
+          'class': 'accordion-collapse collapse',
+          'id': id,
+          'aria-labelledby': id,
+          'data-bs-parent': '#citeproc-accordion'
+        }).append(body);
+        return $('<div>', {'class': 'accordion-item'}).append(heading, collapse);
       }
 
       function build_content(data, error){
-        let citeModal = $('#citeproc-modal');
-        let contentArea = $(citeModal).find('#citeproc-modal-inner');
-
+        const citeModal = $('#citeproc-modal');
+        const contentArea = citeModal.find('#citeproc-modal-inner');
         if( error ){
-          contentArea.html('<p><em>' + error + '</em></p>');
+          contentArea.empty().append($('<p>').append($('<em>').text(error)));
           return
         }
-
-        let html = '<div class="accordion" id="citeproc-accordion">';
+        const accordion = $('<div>', {'class': 'accordion', 'id': 'citeproc-accordion'});
         for( let i = 0; i < data.length; i++ ){
-          html += build_cite_section(i, data[i]);
+          accordion.append(build_cite_section(i, data[i]));
         }
-        html += '</div';
-
-        contentArea.html(html);
-
+        contentArea.empty().append(accordion);
         if( navigator.clipboard ){
-          let sections = $(contentArea).find('.accordion-item');
-          $(sections).each(function(_index, _section){
-            let citationEl = $(_section).find('pre');
-            let citationHTML = $(citationEl).html();
-            citationHTML = new Blob([citationHTML], {type: 'text/html'});
-            let citationPlainText = $(citationEl).text();
-            citationPlainText = new Blob([citationPlainText], {type: 'text/plain'});
-            let clipData = [new ClipboardItem({
-                ['text/plain']: citationPlainText,
-                ['text/html']: citationHTML,
+          accordion.find('.accordion-item').each(function(_index, _section){
+            const citationEl = _section.find('pre');
+            const button = _section.find('.accordion-body button');
+            const citationHTML = new Blob([citationEl.html()], {type: 'text/html'});
+            const citationPlainText = new Blob([citationEl.text()], {type: 'text/plain'});
+            const clipData = [new ClipboardItem({
+              ['text/plain']: citationPlainText,
+              ['text/html']: citationHTML
             })];
-            let button = $(_section).find('.accordion-body').find('button');
-            $(button).off('click.Copy');
-            $(button).on('click.Copy', function(_event){
+            button.off('click.Copy').on('click.Copy', function(_event){
               navigator.clipboard.write(clipData).then(function(){
-                $(button).removeClass('btn-secondary').addClass('btn-success');
+                button.removeClass('btn-secondary').addClass('btn-success');
                 setTimeout(function(){
-                  $(button).removeClass('btn-success').addClass('btn-secondary');
+                  button.removeClass('btn-success').addClass('btn-secondary');
                 }, 3600);
               });
             });
