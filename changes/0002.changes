@@ -1,0 +1,1 @@
+Recoded the JavaScript module to use jQuery DOM objects instead of string concatenation.
