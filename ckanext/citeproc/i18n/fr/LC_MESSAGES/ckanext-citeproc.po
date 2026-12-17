@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 21:15+0000\n"
+"POT-Creation-Date: 2026-12-17 21:24+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -48,4 +48,80 @@ msgstr "Citer :"
 #: ckanext/citeproc/templates/snippets/citeproc_modal.html:12
 msgid "Below, you can copy citations in different formats."
 msgstr "Ci-dessous, vous pouvez copier les citations dans différents formats."
+
+#. Title for CSL Style: apa.csl
+#: csl_styles/apa.csl
+msgid "APA Style 7th edition"
+msgstr ""
+
+#. Acronym for CSL Style: apa.csl
+#: csl_styles/apa.csl
+msgid ""
+"Publication Manual of the American Psychological Association, with "
+"Bluebook"
+msgstr ""
+
+#. Summary for CSL Style: apa.csl
+#: csl_styles/apa.csl
+msgid ""
+"Author-date system of the Publication Manual of the American "
+"Psychological Association (2020)"
+msgstr ""
+
+#. Title for CSL Style: chicago-notes-bibliography.csl
+#: csl_styles/chicago-notes-bibliography.csl
+msgid "Chicago Manual of Style 18th edition (notes and bibliography)"
+msgstr ""
+
+#. Acronym for CSL Style: chicago-notes-bibliography.csl
+#: csl_styles/chicago-notes-bibliography.csl
+msgid "CMOS/CMS with Bluebook (full notes and bibliography/NB [13.18])"
+msgstr ""
+
+#. Summary for CSL Style: chicago-notes-bibliography.csl
+#: csl_styles/chicago-notes-bibliography.csl
+msgid ""
+"Chicago-style source citations (with Bluebook for legal citations), notes"
+" and bibliography system"
+msgstr ""
+
+#. Title for CSL Style: harvard-cite-them-right.csl
+#: csl_styles/harvard-cite-them-right.csl
+msgid "Cite Them Right 12th edition (author-date/Harvard)"
+msgstr ""
+
+#. Summary for CSL Style: harvard-cite-them-right.csl
+#: csl_styles/harvard-cite-them-right.csl
+msgid "Harvard according to Cite Them Right, 11th edition."
+msgstr ""
+
+#. Title for CSL Style: ieee.csl
+#: csl_styles/ieee.csl
+msgid "IEEE Reference Guide version 11.29.2023"
+msgstr ""
+
+#. Acronym for CSL Style: ieee.csl
+#: csl_styles/ieee.csl
+msgid "Institute of Electrical and Electronics Engineers"
+msgstr ""
+
+#. Summary for CSL Style: ieee.csl
+#: csl_styles/ieee.csl
+msgid "IEEE style as per the 2023 guidelines."
+msgstr ""
+
+#. Title for CSL Style: modern-language-association.csl
+#: csl_styles/modern-language-association.csl
+msgid "MLA Handbook 9th edition (in-text citations)"
+msgstr ""
+
+#. Acronym for CSL Style: modern-language-association.csl
+#: csl_styles/modern-language-association.csl
+msgid "Modern Language Association (in-text citations)"
+msgstr ""
+
+#. Summary for CSL Style: modern-language-association.csl
+#: csl_styles/modern-language-association.csl
+msgid "MLA source citations, in-text citations system (chapter 6)"
+msgstr ""
 
