@@ -85,11 +85,15 @@ def _generate_citations(
                 continue
             _citation = {}
             if 'label' in citation_style:
-                _citation['label'] = _(citation_style['label'])
+                l = citation_style['label']
+                _citation['label'] = _(l)
+            t = citation_style['type']
+            ta = citation_style['type_acronym']
+            ts = citation_style['type_summary']
             citations.append(dict(_citation,
-                                  type=_(citation_style['type']),
-                                  type_acronym=_(citation_style['type_acronym']),
-                                  type_summary=_(citation_style['type_summary']),
+                                  type=_(t),
+                                  type_acronym=_(ta),
+                                  type_summary=_(ts),
                                   citation=str(citation)))
         except Exception as e:
             log.warning('Could not generate citation for %s in the style "%s"' %

@@ -8,7 +8,7 @@ setup(
     # http://babel.pocoo.org/docs/messages/#extraction-method-mapping-and-configuration
     message_extractors={
         'ckanext': [
-            ('**/csl_styles/*.csl', 'csl', None),
+            ('**/_example_csl_styles/*.csl', 'csl', None),
             ('**.py', 'python', None),
             ('**.js', 'javascript', None),
             ('**/templates/**.html', 'ckan', None),

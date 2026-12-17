@@ -1,3 +1,0 @@
-[submodule "ckanext/citeproc/csl_styles"]
-	path = ckanext/citeproc/csl_styles
-	url = https://github.com/citation-style-language/styles.git
