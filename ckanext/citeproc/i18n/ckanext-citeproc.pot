@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ckanext-citeproc 0.0.1\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-17 21:11+0000\n"
+"POT-Creation-Date: 2026-12-17 21:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -34,15 +34,11 @@ msgid "Failed to get citations"
 msgstr ""
 
 #: ckanext/citeproc/templates/snippets/citeproc_button.html:18
-msgid "Cite this"
+msgid "Cite this dataset"
 msgstr ""
 
 #: ckanext/citeproc/templates/snippets/citeproc_button.html:18
-msgid "dataset"
-msgstr ""
-
-#: ckanext/citeproc/templates/snippets/citeproc_button.html:18
-msgid "resource"
+msgid "Cite this resource"
 msgstr ""
 
 #: ckanext/citeproc/templates/snippets/citeproc_modal.html:1
